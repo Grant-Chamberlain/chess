@@ -40,7 +40,8 @@ public class MySqlGameDAO implements GameDAO {
                 resultSet.getString("whiteUsername"),
                 resultSet.getString("blackUsername"),
                 resultSet.getString("gameName"),
-                chessGame);
+                chessGame,
+                false);
     }
 
     @Override

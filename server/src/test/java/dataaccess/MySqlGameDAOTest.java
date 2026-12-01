@@ -61,7 +61,7 @@ public class MySqlGameDAOTest {
     @Test
     public void updateGameSuccess() throws DataAccessException {
         int gameID = gameDAO.createGame("game1");
-        GameData gameData = new GameData(gameID, "grant", null, "game1", new ChessGame());
+        GameData gameData = new GameData(gameID, "grant", null, "game1", new ChessGame(), false);
         gameDAO.updateGame(gameData);
 
         assert(gameDAO.getGame(gameID).whiteUsername().equals("grant"));

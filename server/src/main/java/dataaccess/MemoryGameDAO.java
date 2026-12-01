@@ -14,7 +14,7 @@ public class MemoryGameDAO implements GameDAO{
     @Override
     public int createGame(String gameName) throws DataAccessException {
         counter += 1;
-        games.put(counter, new GameData(counter,null, null, gameName, new ChessGame()));
+        games.put(counter, new GameData(counter,null, null, gameName, new ChessGame(), false));
         return counter;
     }
 

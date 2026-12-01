@@ -59,14 +59,14 @@ public class GameService {
             if (game.whiteUsername() != null) {
                 throw new AlreadyTakenException("Error: already taken");
             } else {
-                GameData newGame = new GameData(game.gameID(), auth.username(), game.blackUsername(), game.gameName(), game.game());
+                GameData newGame = new GameData(game.gameID(), auth.username(), game.blackUsername(), game.gameName(), game.game(), game.gameOver());
                 gameDAO.updateGame(newGame);
             }
         } else {
             if (game.blackUsername() != null) {
                 throw new AlreadyTakenException("Error: already taken");
             } else {
-                GameData newGame = new GameData(game.gameID(), game.whiteUsername(), auth.username(), game.gameName(), game.game());
+                GameData newGame = new GameData(game.gameID(), game.whiteUsername(), auth.username(), game.gameName(), game.game(), game.gameOver());
                 gameDAO.updateGame(newGame);
             }
         }
