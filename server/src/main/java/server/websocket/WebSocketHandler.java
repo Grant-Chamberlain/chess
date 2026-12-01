@@ -41,6 +41,45 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
+    private void leave(UserGameCommand cmd, WsMessageContext context) {
+        try {
+            String token = cmd.getAuthToken();
+            if (token == null) {
+                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
+                return;
+            }
+
+            AuthData auth = authDAO.getAuth(token);
+            if (auth == null) {
+                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
+                return;
+            }
+
+            Integer gameID = cmd.getGameID();
+            if (gameID == null) {
+                manager.sendTo(context, new ErrorMessage("Error: bad request"));
+                return;
+            }
+
+            GameData game = gameDAO.getGame(gameID);
+            if (game == null) {
+                manager.sendTo(context, new ErrorMessage("Error: bad request"));
+                return;
+            }
+
+            String username = auth.username();
+            manager.broadcast(
+                    gameID,
+                    new NotificationMessage(username + " left the game"),
+                    context
+            );
+            manager.leave(context);
+
+        } catch (DataAccessException e) {
+            manager.sendTo(context, new ErrorMessage("Error: database error"));
+        }
+    }
+
     private void connect(UserGameCommand cmd, WsMessageContext context) {
         try {
             String token = cmd.getAuthToken();
