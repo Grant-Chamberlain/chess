@@ -25,6 +25,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
+    private void connect(UserGameCommand cmd, WsMessageContext context) {
+        Integer gameID = cmd.getGameID();
+        manager.join(gameID, context);
+    }
+
     @Override
     public void handleClose(WsCloseContext context) {
         manager.leave(context);
