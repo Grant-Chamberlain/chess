@@ -1,13 +1,29 @@
 package server.websocket;
 
 import com.google.gson.Gson;
+import dataaccess.AuthDAO;
+import dataaccess.DataAccessException;
+import dataaccess.GameDAO;
 import io.javalin.websocket.*;
+import model.AuthData;
+import model.GameData;
+import service.GameService;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
+import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final Gson gson = new Gson();
     private final ConnectionManager manager = new ConnectionManager();
+    private final GameDAO gameDAO;
+    private final AuthDAO authDAO;
+
+    public WebSocketHandler(AuthDAO authDAO, GameDAO gameDAO) {
+        this.authDAO = authDAO;
+        this.gameDAO = gameDAO;
+    }
 
     @Override
     public void handleConnect(WsConnectContext context) {
@@ -26,8 +42,47 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void connect(UserGameCommand cmd, WsMessageContext context) {
-        Integer gameID = cmd.getGameID();
-        manager.join(gameID, context);
+        try {
+            String token = cmd.getAuthToken();
+            AuthData auth = authDAO.getAuth(token);
+
+            if (auth == null) {
+                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
+                return;
+            }
+            Integer gameID = cmd.getGameID();
+            if (gameID == null) {
+                manager.sendTo(context, new ErrorMessage("Error:bad request"));
+                return;
+            }
+
+            GameData game = gameDAO.getGame(gameID);
+            if (game == null) {
+                manager.sendTo(context, new ErrorMessage("Error: bad request"));
+                return;
+            }
+
+            String username = auth.username();
+            String playerColor;
+
+            if (username.equals(game.whiteUsername())) {
+                playerColor = "WHITE";
+            } else if (username.equals(game.blackUsername())) {
+                playerColor = "BLACK";
+            } else {
+                playerColor = "something_different_need_to_replace";
+            }
+
+            manager.join(gameID, context);
+            manager.sendTo(context, new LoadGameMessage(game));
+            manager.broadcast(
+                gameID,
+                new NotificationMessage(username + " joined the game"),
+                context
+            );
+        } catch (DataAccessException e) {
+            manager.sendTo(context, new ErrorMessage("Error: database error"));
+        }
     }
 
     @Override
