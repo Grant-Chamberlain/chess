@@ -52,7 +52,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }
             Integer gameID = cmd.getGameID();
             if (gameID == null) {
-                manager.sendTo(context, new ErrorMessage("Error:bad request"));
+                manager.sendTo(context, new ErrorMessage("Error: bad request"));
                 return;
             }
 
@@ -63,18 +63,18 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }
 
             String username = auth.username();
-            String playerColor;
-
-            if (username.equals(game.whiteUsername())) {
-                playerColor = "WHITE";
-            } else if (username.equals(game.blackUsername())) {
-                playerColor = "BLACK";
-            } else {
-                playerColor = "something_different_need_to_replace";
-            }
+//            String playerColor;
+//
+//            if (username.equals(game.whiteUsername())) {
+//                playerColor = "WHITE";
+//            } else if (username.equals(game.blackUsername())) {
+//                playerColor = "BLACK";
+//            } else {
+//                playerColor = "something_different_need_to_replace";
+//            }
 
             manager.join(gameID, context);
-            manager.sendTo(context, new LoadGameMessage(game));
+            manager.sendTo(context, new LoadGameMessage(game.game()));
             manager.broadcast(
                 gameID,
                 new NotificationMessage(username + " joined the game"),
