@@ -15,9 +15,8 @@ public class ConnectionManager {
         games.computeIfAbsent(game, key -> ConcurrentHashMap.newKeySet()).add(context);
     }
 
-    public void leave(Integer game, WsContext context) {
-        Set<WsContext> players = games.get(game);
-        if (players != null) {
+    public void leave(WsContext context) {
+        for (Set<WsContext> players : games.values()) {
             players.remove(context);
         }
     }
@@ -27,7 +26,7 @@ public class ConnectionManager {
             context.send(gson.toJson(message));
         }
     }
-    public void broadCast(Integer game, Object message, WsContext exclude) {
+    public void broadcast(Integer game, Object message, WsContext exclude) {
         for (WsContext player : games.getOrDefault(game, Set.of())) {
             if (!player.equals(exclude)) {
                 sendTo(player, message);
