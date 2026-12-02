@@ -23,7 +23,8 @@ public class DatabaseInitializer {
                 whiteUsername VARCHAR(255),
                 blackUsername VARCHAR(255),
                 gameName VARCHAR(255) NOT NULL,
-                game TEXT NOT NULL
+                game TEXT NOT NULL,
+                gameOver BOOLEAN DEFAULT FALSE
             )
             """
     };

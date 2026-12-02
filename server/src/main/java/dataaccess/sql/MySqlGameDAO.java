@@ -35,13 +35,14 @@ public class MySqlGameDAO implements GameDAO {
 
     private GameData readGame(ResultSet resultSet) throws SQLException {
         ChessGame chessGame = gson.fromJson(resultSet.getString("game"), ChessGame.class);
+        boolean gameOver = resultSet.getBoolean("gameOver");
         return new GameData(
                 resultSet.getInt("gameID"),
                 resultSet.getString("whiteUsername"),
                 resultSet.getString("blackUsername"),
                 resultSet.getString("gameName"),
                 chessGame,
-                false);
+                gameOver);
     }
 
     @Override
@@ -82,14 +83,15 @@ public class MySqlGameDAO implements GameDAO {
 
     @Override
     public void updateGame(GameData game) throws DataAccessException {
-        String sql = "UPDATE game SET whiteUsername = ?, blackUsername = ?, gameName = ?, game = ? WHERE gameID = ?";
+        String sql = "UPDATE game SET whiteUsername = ?, blackUsername = ?, gameName = ?, game = ?, gameOver = ? WHERE gameID = ?";
         try (var connection = DatabaseManager.getConnection();
              var statement = connection.prepareStatement(sql)) {
             statement.setString(1, game.whiteUsername());
             statement.setString(2, game.blackUsername());
             statement.setString(3, game.gameName());
             statement.setString(4, gson.toJson(game.game()));
-            statement.setInt(5, game.gameID());
+            statement.setBoolean(5, game.gameOver());
+            statement.setInt(6, game.gameID());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new DataAccessException("failed to update game", e);

@@ -70,6 +70,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 manager.sendTo(context, new ErrorMessage("Error: bad request"));
                 return;
             }
+        }
 
 
 
