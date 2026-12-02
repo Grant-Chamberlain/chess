@@ -4,6 +4,7 @@ package client.websocket;
 import jakarta.websocket.*;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import websocket.commands.UserGameCommand;
 import websocket.messages.*;
 
 import java.io.IOException;
@@ -55,7 +56,16 @@ public class WebSocketFacade extends Endpoint {
 
     }
 
-    public void send(String message) throws IOException {
+    public void send(Object message) throws IOException {
         session.getBasicRemote().sendText(gson.toJson(message));
         }
+
+    public void connect(String authToken, Integer gameID) throws IOException {
+        UserGameCommand cmd = new UserGameCommand(
+            UserGameCommand.CommandType.CONNECT,
+            authToken,
+            gameID
+        );
+        send(cmd);
+    }
 }
