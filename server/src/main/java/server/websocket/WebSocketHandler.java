@@ -1,5 +1,7 @@
 package server.websocket;
 
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.AuthDAO;
 import dataaccess.DataAccessException;
@@ -13,6 +15,8 @@ import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
+
+import javax.xml.crypto.Data;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final Gson gson = new Gson();
@@ -41,7 +45,68 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void makeMove(MakeMoveCommand makeMoveCommand, WsMessageContext context) {
+    private void makeMove(MakeMoveCommand cmd, WsMessageContext context) {
+        try {
+            String token = cmd.getAuthToken();
+            if (token == null) {
+                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
+                return;
+            }
+
+            AuthData auth = authDAO.getAuth(token);
+            if (auth == null) {
+                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
+                return;
+            }
+
+            Integer gameID = cmd.getGameID();
+            if (gameID == null) {
+                manager.sendTo(context, new ErrorMessage("Error: bad request"));
+                return;
+            }
+            GameData game = gameDAO.getGame(gameID);
+            if (game == null) {
+                manager.sendTo(context, new ErrorMessage("Error: bad request"));
+                return;
+            }
+            String username = auth.username();
+            if (!(username.equals(game.blackUsername()) || username.equals(game.whiteUsername()))) {
+                manager.sendTo(context, new ErrorMessage("Error: bad request"));
+                return;
+            }
+            if (game.gameOver()) {
+                manager.sendTo(context, new ErrorMessage("Error: game is already over"));
+                return;
+            }
+
+            ChessMove move = cmd.getMove();
+            try {
+                game.game().makeMove(move);
+            } catch (InvalidMoveException e) {
+                manager.sendTo(context, new ErrorMessage("Error: invalid move"));
+                return;
+            }
+
+            GameData updatedGame = new GameData(
+                game.gameID(),
+                game.whiteUsername(),
+                game.blackUsername(),
+                game.gameName(),
+                game.game(),
+                game.gameOver()
+            );
+            gameDAO.updateGame(updatedGame);
+
+            manager.broadcast(
+                gameID,
+                new LoadGameMessage(game.game()),
+                context
+            );
+
+
+        } catch (DataAccessException e) {
+            manager.sendTo(context, new ErrorMessage("Error: database error"));
+        }
     }
 
     private void resign(UserGameCommand cmd, WsMessageContext context) {
