@@ -2,6 +2,8 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPosition;
 import client.websocket.WebSocketFacade;
 import jakarta.websocket.DeploymentException;
 import jakarta.websocket.WebSocketContainer;
@@ -23,6 +25,7 @@ public class PostloginClient {
     private List<GameSummary> games = new ArrayList<>();
     private boolean loggedOut = false;
     private WebSocketFacade webSocket;
+    private Integer currentGameID;
 
     public PostloginClient(ServerFacade facade, Scanner scanner, String authToken) {
         this.facade = facade;
@@ -37,8 +40,30 @@ public class PostloginClient {
             case "list", "list games" -> listGames();
             case "play", "play game" -> playGame();
             case "observe", "observe game" -> observeGame();
+            case "move" -> movePiece();
             default -> help();
         };
+    }
+
+    private String movePiece() {
+        if (webSocket == null) {
+            return "You must join a game first.";
+        }
+
+        String start = prompt("Start position: ");
+        String end = prompt("End position: ");
+
+        ChessPosition startPosition = convertPosition(start);
+        ChessPosition endPosition = convertPosition(end);
+
+        ChessMove move = new ChessMove(startPosition, endPosition, null);
+
+        try {
+            webSocket.makeMove(authToken, currentGameID, move);
+            return "Move submitted.";
+        } catch (IOException e) {
+            return "Could not submit move: " + e.getMessage();
+        }
     }
 
     public boolean isLoggedOut() {
@@ -80,6 +105,7 @@ public class PostloginClient {
             if (game == null) {
                 return INVALID_GAME;
             }
+            currentGameID = game.gameID();
             String color = prompt("Color (white/black): ").toUpperCase();
             if (!color.equals("WHITE") && !color.equals("BLACK")) {
                 return "Color must be white or black.";
@@ -104,6 +130,7 @@ public class PostloginClient {
             if (game == null) {
                 return INVALID_GAME;
             }
+            currentGameID = game.gameID();
             webSocket = new WebSocketFacade("ws://localhost:8080/ws");
             webSocket.connect(authToken, game.gameID());
             return "Observing \"" + game.gameName() + "\"." + "\n" + boardPrintHelper(webSocket.waitForGame().getBoard(), "WHITE");
@@ -176,6 +203,13 @@ public class PostloginClient {
     private String prompt(String question) {
         System.out.print(question);
         return scanner.nextLine().trim();
+    }
+
+    private ChessPosition convertPosition(String position) {
+        int column = position.charAt(0) - 'a' + 1;
+        int row = 9 - Character.getNumericValue(position.charAt(1));
+
+        return new ChessPosition(row, column);
     }
 
 }

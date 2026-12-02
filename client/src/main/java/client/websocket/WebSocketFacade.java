@@ -2,9 +2,11 @@ package client.websocket;
 
 
 import chess.ChessGame;
+import chess.ChessMove;
 import jakarta.websocket.*;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.*;
 
@@ -87,5 +89,10 @@ public class WebSocketFacade extends Endpoint {
             wait();
         }
         return currentGame;
+    }
+
+    public void makeMove(String authToken, Integer gameID, ChessMove move) throws IOException {
+        MakeMoveCommand cmd = new MakeMoveCommand(authToken, gameID, move);
+        send(cmd);
     }
 }
