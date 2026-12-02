@@ -41,6 +41,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
+    private void makeMove(MakeMoveCommand makeMoveCommand, WsMessageContext context) {
+    }
+
     private void resign(UserGameCommand cmd, WsMessageContext context) {
         try {
             String token = cmd.getAuthToken();
@@ -70,6 +73,28 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 manager.sendTo(context, new ErrorMessage("Error: bad request"));
                 return;
             }
+            if (game.gameOver()) {
+                manager.sendTo(context, new ErrorMessage("Error: game is already over"));
+                return;
+            }
+            GameData updatedGame = new GameData(
+                    game.gameID(),
+                    game.whiteUsername(),
+                    game.blackUsername(),
+                    game.gameName(),
+                    game.game(),
+                    true
+            );
+
+            gameDAO.updateGame(updatedGame);
+
+            manager.broadcast(
+                gameID,
+                new NotificationMessage(username + " resigned"),
+                null
+            );
+        } catch (DataAccessException e) {
+            manager.sendTo(context, new ErrorMessage("Error: database error"));
         }
 
 
