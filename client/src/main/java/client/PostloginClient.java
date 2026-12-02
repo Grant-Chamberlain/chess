@@ -47,6 +47,21 @@ public class PostloginClient {
     }
 
     private String leaveGame() {
+    if (webSocket == null || currentGameID == null) {
+        return "You are not currently in a game";
+    }
+
+    try {
+        webSocket.leave(authToken, currentGameID);
+        webSocket.close();
+
+        webSocket = null;
+        currentGameID = null;
+
+        return "You left the game.";
+    } catch (IOException e) {
+        return "Error: trouble leaving game";
+    }
     }
 
     private String movePiece() {
@@ -212,7 +227,8 @@ public class PostloginClient {
                   play    - join a game as white or black
                   observe - watch a game
                   logout  - log out
-                  help    - show this message""";
+                  help    - show this message
+                  leave   - leave the current game""";
     }
 
     private String prompt(String question) {

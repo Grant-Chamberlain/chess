@@ -116,4 +116,10 @@ public class WebSocketFacade extends Endpoint {
         );
         send(cmd);
     }
+
+    public void close() throws IOException {
+        if (session != null && session.isOpen()) {
+            session.close();
+        }
+    }
 }
