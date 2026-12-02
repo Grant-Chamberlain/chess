@@ -2,10 +2,14 @@ package client;
 
 import chess.ChessBoard;
 import chess.ChessGame;
+import client.websocket.WebSocketFacade;
+import jakarta.websocket.DeploymentException;
+import jakarta.websocket.WebSocketContainer;
 import model.CreateGameRequest;
 import model.GameSummary;
 import model.JoinGameRequest;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -18,6 +22,7 @@ public class PostloginClient {
     private final String authToken;
     private List<GameSummary> games = new ArrayList<>();
     private boolean loggedOut = false;
+    private WebSocketFacade webSocket;
 
     public PostloginClient(ServerFacade facade, Scanner scanner, String authToken) {
         this.facade = facade;
@@ -80,10 +85,14 @@ public class PostloginClient {
                 return "Color must be white or black.";
             }
             facade.joinGame(new JoinGameRequest(color, game.gameID()), authToken);
+            webSocket = new WebSocketFacade("ws://localhost:8080/ws");
+            webSocket.connect(authToken, game.gameID());
             return "Joined \"" + game.gameName() + "\" as " + color.toLowerCase() + "." + "\n"
                     + boardPrintHelper(color);
         } catch (ResponseException e) {
             return "Could not join game: " + e.getMessage();
+        } catch (IOException | DeploymentException e) {
+            return "Could not connect to game:" + e.getMessage();
         }
     }
 
@@ -93,10 +102,15 @@ public class PostloginClient {
             if (game == null) {
                 return INVALID_GAME;
             }
+            webSocket = new WebSocketFacade("ws://localhost:8080/ws");
+            webSocket.connect(authToken, game.gameID());
             return "Observing \"" + game.gameName() + "\"." + "\n" + boardPrintHelper("WHITE");
         } catch (ResponseException e) {
             return "Could not observe game: " + e.getMessage();
+        } catch (IOException | DeploymentException e) {
+            return "Could not connect to game:" + e.getMessage();
         }
+
     }
 
     private GameSummary selectGame(String gameText) throws ResponseException{
