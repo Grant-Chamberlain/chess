@@ -94,12 +94,12 @@ public class ChessBoard {
 
         for (int i = 1; i <= 8; i++) {
             ChessPosition position = new ChessPosition(2, i);
-            ChessPiece pawn = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
+            ChessPiece pawn = new ChessPiece(ChessGame.TeamColor.BLACK, ChessPiece.PieceType.PAWN);
             addPiece(position, pawn);
         }
         for (int i = 1; i <= 8; i++) {
             ChessPosition position = new ChessPosition(7, i);
-            ChessPiece pawn = new ChessPiece(ChessGame.TeamColor.BLACK, ChessPiece.PieceType.PAWN);
+            ChessPiece pawn = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
             addPiece(position, pawn);
         }
         for (int i = 1; i <= 8; i++) {
