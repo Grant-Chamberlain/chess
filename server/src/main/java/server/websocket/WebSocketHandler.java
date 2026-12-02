@@ -100,7 +100,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             manager.broadcast(
                 gameID,
                 new LoadGameMessage(game.game()),
-                context
+                null
             );
 
 

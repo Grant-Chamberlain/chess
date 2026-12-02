@@ -163,9 +163,9 @@ public class ChessPiece {
     private Collection<ChessMove> pawnMoves(ChessBoard board, ChessPosition position) {
         Collection<ChessMove> moves = new ArrayList<>();
         boolean isWhite = this.getTeamColor() == ChessGame.TeamColor.WHITE;
-        int direction = isWhite ? -1 : 1;
-        int startRow = isWhite ? 7 : 2;
-        int promotionRow = isWhite ? 1 : 8;
+        int direction = isWhite ? 1 : -1;
+        int startRow = isWhite ? 2 : 7;
+        int promotionRow = isWhite ? 8 : 1;
         int row = position.getRow();
         int col = position.getColumn();
 

@@ -112,6 +112,7 @@ public class PostloginClient {
             }
             facade.joinGame(new JoinGameRequest(color, game.gameID()), authToken);
             webSocket = new WebSocketFacade("ws://localhost:8080/ws");
+            listenForGameUpdates(color);
             webSocket.connect(authToken, game.gameID());
             return "Joined \"" + game.gameName() + "\" as " + color.toLowerCase() + ".\n"
                     + boardPrintHelper(webSocket.waitForGame().getBoard(), color);
@@ -132,6 +133,7 @@ public class PostloginClient {
             }
             currentGameID = game.gameID();
             webSocket = new WebSocketFacade("ws://localhost:8080/ws");
+            listenForGameUpdates("WHITE");
             webSocket.connect(authToken, game.gameID());
             return "Observing \"" + game.gameName() + "\"." + "\n" + boardPrintHelper(webSocket.waitForGame().getBoard(), "WHITE");
         } catch (ResponseException e) {
@@ -184,6 +186,12 @@ public class PostloginClient {
         return BoardPrinter.draw(board, ChessGame.TeamColor.valueOf(color));
 
     }
+    private void listenForGameUpdates(String color) {
+        webSocket.setGameUpdateListener(game -> {
+            System.out.println();
+            System.out.println(boardPrintHelper(game.getBoard(), color));
+        });
+    }
 
 
 
@@ -207,7 +215,7 @@ public class PostloginClient {
 
     private ChessPosition convertPosition(String position) {
         int column = position.charAt(0) - 'a' + 1;
-        int row = 9 - Character.getNumericValue(position.charAt(1));
+        int row = Character.getNumericValue(position.charAt(1));
 
         return new ChessPosition(row, column);
     }
