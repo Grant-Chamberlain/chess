@@ -88,7 +88,7 @@ public class PostloginClient {
             webSocket = new WebSocketFacade("ws://localhost:8080/ws");
             webSocket.connect(authToken, game.gameID());
             return "Joined \"" + game.gameName() + "\" as " + color.toLowerCase() + "." + "\n"
-                    + boardPrintHelper(color);
+                    + boardPrintHelper(webSocket.getCurrentGame().getBoard(), color);
         } catch (ResponseException e) {
             return "Could not join game: " + e.getMessage();
         } catch (IOException | DeploymentException e) {
@@ -149,9 +149,7 @@ public class PostloginClient {
             return -1;
         }
     }
-    private String boardPrintHelper(String color) {
-        ChessBoard board = new ChessBoard();
-        board.resetBoard();
+    private String boardPrintHelper(ChessBoard board, String color) {
         return BoardPrinter.draw(board, ChessGame.TeamColor.valueOf(color));
 
     }

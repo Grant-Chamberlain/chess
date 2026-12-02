@@ -74,4 +74,15 @@ public class WebSocketFacade extends Endpoint {
         );
         send(cmd);
     }
+
+    public ChessGame getCurrentGame() {
+        return currentGame;
+    }
+
+    public synchronized ChessGame waitForGame() throws InterruptedException {
+        while (currentGame == null) {
+            wait();
+        }
+        return currentGame;
+    }
 }
