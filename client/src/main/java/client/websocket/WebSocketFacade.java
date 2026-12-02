@@ -23,12 +23,29 @@ public class WebSocketFacade extends Endpoint {
     @Override
     public void onOpen(Session session, EndpointConfig config) {
         this.session = session;
+
         session.addMessageHandler(new MessageHandler.Whole<String>() {
             @Override
             public void onMessage(String message) {
-                System.out.println("Recieved " + message);
-            }
-        });
+                JsonObject json = gson.fromJson(message, JsonObject.class);
+
+                ServerMessage.ServerMessageType type =
+                        gson.fromJson(json.get("serverMessageType"),
+                                ServerMessage.ServerMessageType.class);
+
+
+        switch (type) {
+            case LOAD_GAME:
+                LoadGameMessage loadGame = gson.fromJson(message, LoadGameMessage.class);
+                System.out.println("Game state receieved");
+                break;
+
+            case NOTIFICATION:
+                NotificationMessage notification = gson.fromJson(message, NotificationMessage.class);
+                System.out.println(notification.getNotification());
+                break;
+        }
+
     }
 
     public void send(String message) throws IOException {
