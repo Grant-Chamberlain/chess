@@ -1,6 +1,7 @@
 package client.websocket;
 
 
+import chess.ChessGame;
 import jakarta.websocket.*;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -14,6 +15,7 @@ public class WebSocketFacade extends Endpoint {
 
     private Session session;
     private final Gson gson = new Gson();
+    private ChessGame currentGame;
 
     public WebSocketFacade(String url) throws IOException, DeploymentException {
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
@@ -38,7 +40,11 @@ public class WebSocketFacade extends Endpoint {
                 switch (type) {
                     case LOAD_GAME:
                         LoadGameMessage loadGame = gson.fromJson(message, LoadGameMessage.class);
+
+                        currentGame = loadGame.getGame();
+
                         System.out.println("Game state receieved");
+                        System.out.println(currentGame.getBoard());
                         break;
 
                     case NOTIFICATION:
