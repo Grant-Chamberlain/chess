@@ -2,7 +2,9 @@ package client.websocket;
 
 
 import jakarta.websocket.*;
-
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import websocket.messages.*;
 
 import java.io.IOException;
 import java.net.URI;
@@ -10,6 +12,7 @@ import java.net.URI;
 public class WebSocketFacade extends Endpoint {
 
     private Session session;
+    private final Gson gson = new Gson();
 
     public WebSocketFacade(String url) throws IOException, DeploymentException {
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
@@ -20,5 +23,15 @@ public class WebSocketFacade extends Endpoint {
     @Override
     public void onOpen(Session session, EndpointConfig config) {
         this.session = session;
+        session.addMessageHandler(new MessageHandler.Whole<String>() {
+            @Override
+            public void onMessage(String message) {
+                System.out.println("Recieved " + message);
+            }
+        });
     }
+
+    public void send(String message) throws IOException {
+        session.getBasicRemote().sendText(gson.toJson(message));
+        }
 }
