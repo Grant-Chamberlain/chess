@@ -12,12 +12,14 @@ import websocket.messages.*;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.function.Consumer;
 
 public class WebSocketFacade extends Endpoint {
 
     private Session session;
     private final Gson gson = new Gson();
     private ChessGame currentGame;
+    private Consumer<ChessGame> gameUpdateListener;
 
     public WebSocketFacade(String url) throws IOException, DeploymentException {
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
@@ -43,12 +45,18 @@ public class WebSocketFacade extends Endpoint {
                     case LOAD_GAME:
                         LoadGameMessage loadGame = gson.fromJson(message, LoadGameMessage.class);
 
+
+
+                        boolean updateCheck = currentGame != null;
                         currentGame = loadGame.getGame();
+
                         synchronized (WebSocketFacade.this) {
                             WebSocketFacade.this.notifyAll();
                         }
 
-                        System.out.println("Game state receieved");
+                        if (updateCheck && gameUpdateListener != null) {
+                            gameUpdateListener.accept(currentGame);
+                        }
 
                         break;
 
@@ -94,5 +102,9 @@ public class WebSocketFacade extends Endpoint {
     public void makeMove(String authToken, Integer gameID, ChessMove move) throws IOException {
         MakeMoveCommand cmd = new MakeMoveCommand(authToken, gameID, move);
         send(cmd);
+    }
+
+    public void setGameUpdateListener(Consumer<ChessGame> listener) {
+        this.gameUpdateListener = listener;
     }
 }
