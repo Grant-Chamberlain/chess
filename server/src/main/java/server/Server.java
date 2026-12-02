@@ -7,6 +7,7 @@ import dataaccess.sql.MySqlGameDAO;
 import dataaccess.sql.MySqlUserDAO;
 import io.javalin.Javalin;
 import model.*;
+import server.websocket.WebSocketHandler;
 import service.*;
 
 import java.util.Map;
@@ -18,6 +19,7 @@ public class Server {
     private final GameService gameService;
     private final ClearService clearService;
     private final Gson gson = new Gson();
+    private final WebSocketHandler webSocketHandler;
 
     public Server() {
 
@@ -30,6 +32,8 @@ public class Server {
         UserDAO userDAO = new MySqlUserDAO();
         GameDAO gameDAO = new MySqlGameDAO();
         AuthDAO authDAO = new MySqlAuthDAO();
+
+        webSocketHandler = new WebSocketHandler(authDAO, gameDAO);
 
         userService = new UserService(userDAO, authDAO);
         gameService = new GameService(gameDAO, authDAO);
@@ -71,6 +75,11 @@ public class Server {
             JoinGameRequest request = gson.fromJson(ctx.body(), JoinGameRequest.class);
             gameService.joinGame(request, token);
             ctx.result("{}");
+        });
+        javalin.ws("/ws", ws -> {
+            ws.onConnect(webSocketHandler::handleConnect);
+            ws.onMessage(webSocketHandler::handleMessage);
+            ws.onClose(webSocketHandler::handleClose);
         });
     }
 
