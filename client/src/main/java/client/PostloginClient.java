@@ -88,11 +88,13 @@ public class PostloginClient {
             webSocket = new WebSocketFacade("ws://localhost:8080/ws");
             webSocket.connect(authToken, game.gameID());
             return "Joined \"" + game.gameName() + "\" as " + color.toLowerCase() + "." + "\n"
-                    + boardPrintHelper(webSocket.getCurrentGame().getBoard(), color);
+                    + boardPrintHelper(webSocket.waitForGame().getBoard(), color);
         } catch (ResponseException e) {
             return "Could not join game: " + e.getMessage();
         } catch (IOException | DeploymentException e) {
             return "Could not connect to game:" + e.getMessage();
+        } catch (InterruptedException e) {
+            return "Interrupted while waiting for game state.";
         }
     }
 
@@ -104,11 +106,13 @@ public class PostloginClient {
             }
             webSocket = new WebSocketFacade("ws://localhost:8080/ws");
             webSocket.connect(authToken, game.gameID());
-            return "Observing \"" + game.gameName() + "\"." + "\n" + boardPrintHelper("WHITE");
+            return "Observing \"" + game.gameName() + "\"." + "\n" + boardPrintHelper(webSocket.waitForGame().getBoard(), "WHITE");
         } catch (ResponseException e) {
             return "Could not observe game: " + e.getMessage();
         } catch (IOException | DeploymentException e) {
             return "Could not connect to game:" + e.getMessage();
+        } catch (InterruptedException e) {
+            return "Interrupted while waiting for game state.";
         }
 
     }
