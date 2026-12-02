@@ -87,7 +87,7 @@ public class PostloginClient {
             facade.joinGame(new JoinGameRequest(color, game.gameID()), authToken);
             webSocket = new WebSocketFacade("ws://localhost:8080/ws");
             webSocket.connect(authToken, game.gameID());
-            return "Joined \"" + game.gameName() + "\" as " + color.toLowerCase() + "." + "\n"
+            return "Joined \"" + game.gameName() + "\" as " + color.toLowerCase() + ".\n"
                     + boardPrintHelper(webSocket.waitForGame().getBoard(), color);
         } catch (ResponseException e) {
             return "Could not join game: " + e.getMessage();

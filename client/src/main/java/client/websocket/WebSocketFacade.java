@@ -42,12 +42,12 @@ public class WebSocketFacade extends Endpoint {
                         LoadGameMessage loadGame = gson.fromJson(message, LoadGameMessage.class);
 
                         currentGame = loadGame.getGame();
-                        synchronized (this) {
-                            notifyAll();
+                        synchronized (WebSocketFacade.this) {
+                            WebSocketFacade.this.notifyAll();
                         }
 
                         System.out.println("Game state receieved");
-                        System.out.println(currentGame.getBoard());
+
                         break;
 
                     case NOTIFICATION:
