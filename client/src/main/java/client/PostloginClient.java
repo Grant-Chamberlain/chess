@@ -41,8 +41,12 @@ public class PostloginClient {
             case "play", "play game" -> playGame();
             case "observe", "observe game" -> observeGame();
             case "move" -> movePiece();
+            case "leave" -> leaveGame();
             default -> help();
         };
+    }
+
+    private String leaveGame() {
     }
 
     private String movePiece() {
@@ -53,16 +57,19 @@ public class PostloginClient {
         String start = prompt("Start position: ");
         String end = prompt("End position: ");
 
-        ChessPosition startPosition = convertPosition(start);
-        ChessPosition endPosition = convertPosition(end);
-
-        ChessMove move = new ChessMove(startPosition, endPosition, null);
+        
 
         try {
+            ChessPosition startPosition = convertPosition(start);
+            ChessPosition endPosition = convertPosition(end);
+
+            ChessMove move = new ChessMove(startPosition, endPosition, null);
             webSocket.makeMove(authToken, currentGameID, move);
             return "Move submitted.";
         } catch (IOException e) {
             return "Could not submit move: " + e.getMessage();
+        } catch (IllegalArgumentException e) {
+            return e.getMessage();
         }
     }
 
@@ -214,6 +221,9 @@ public class PostloginClient {
     }
 
     private ChessPosition convertPosition(String position) {
+        if (position == null || !position.matches("[a-h][1-8]")) {
+            throw new IllegalArgumentException("Invalid position. Enter a a valid letter-number position.");
+        }
         int column = position.charAt(0) - 'a' + 1;
         int row = Character.getNumericValue(position.charAt(1));
 

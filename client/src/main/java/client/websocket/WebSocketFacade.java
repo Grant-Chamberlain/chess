@@ -107,4 +107,13 @@ public class WebSocketFacade extends Endpoint {
     public void setGameUpdateListener(Consumer<ChessGame> listener) {
         this.gameUpdateListener = listener;
     }
+
+    public void leave(String authToken, Integer gameID) throws IOException {
+        UserGameCommand cmd = new UserGameCommand(
+            UserGameCommand.CommandType.LEAVE,
+            authToken,
+            gameID
+        );
+        send(cmd);
+    }
 }
