@@ -95,8 +95,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void makeMove(MakeMoveCommand cmd, WsMessageContext context) {
         try {
-            String token = cmd.getAuthToken();
-
             AuthData auth = getAuth(cmd.getAuthToken(), context);
             if (auth == null) {
                 return;
@@ -111,10 +109,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             if (!validatePlayer(game, username, context)) {
                 return;
             }
-            System.out.println("Username: " + username);
-            System.out.println("White player: " + game.whiteUsername());
-            System.out.println("Black player: " + game.blackUsername());
-            System.out.println("Current turn: " + game.game().getTeamTurn());
             if (game.game().getTeamTurn() == ChessGame.TeamColor.WHITE
                     && !username.equals(game.whiteUsername())) {
                 manager.sendTo(context, new ErrorMessage("Error: not your turn"));
@@ -172,8 +166,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void resign(UserGameCommand cmd, WsMessageContext context) {
         try {
-            String token = cmd.getAuthToken();
-
             AuthData auth = getAuth(cmd.getAuthToken(), context);
             if (auth == null) {
                 return;
