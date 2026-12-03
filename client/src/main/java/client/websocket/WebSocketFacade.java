@@ -20,6 +20,7 @@ public class WebSocketFacade extends Endpoint {
     private final Gson gson = new Gson();
     private ChessGame currentGame;
     private Consumer<ChessGame> gameUpdateListener;
+    private boolean gameOver = false;
 
     public WebSocketFacade(String url) throws IOException, DeploymentException {
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
@@ -62,7 +63,14 @@ public class WebSocketFacade extends Endpoint {
 
                     case NOTIFICATION:
                         NotificationMessage notification = gson.fromJson(message, NotificationMessage.class);
-                        System.out.println(notification.getNotification());
+
+                        String text = notification.getNotification();
+                        System.out.println(text);
+
+                        if (text.contains("resigned")) {
+                            gameOver = true;
+                            System.out.println("Game over. No more moves can be made.");
+                        }
                         break;
 
                     case ERROR:
@@ -100,6 +108,10 @@ public class WebSocketFacade extends Endpoint {
     }
 
     public void makeMove(String authToken, Integer gameID, ChessMove move) throws IOException {
+        if (gameOver) {
+            throw new IllegalStateException("The game is over. You cannot make another move.");
+        }
+
         MakeMoveCommand cmd = new MakeMoveCommand(authToken, gameID, move);
         send(cmd);
     }
