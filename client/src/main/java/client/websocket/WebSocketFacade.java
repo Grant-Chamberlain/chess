@@ -20,7 +20,7 @@ public class WebSocketFacade extends Endpoint {
     private final Gson gson = new Gson();
     private ChessGame currentGame;
     private Consumer<ChessGame> gameUpdateListener;
-    private boolean gameOver = false;
+    private volatile boolean gameOver = false;
 
     public WebSocketFacade(String url) throws IOException, DeploymentException {
         WebSocketContainer container = ContainerProvider.getWebSocketContainer();
