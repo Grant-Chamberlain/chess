@@ -102,6 +102,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 new LoadGameMessage(game.game()),
                 null
             );
+            manager.broadcast(
+                    gameID,
+                    new NotificationMessage(username + " made a move"),
+                    context
+            );
 
 
         } catch (DataAccessException e) {

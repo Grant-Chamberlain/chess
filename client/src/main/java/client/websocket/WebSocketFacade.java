@@ -64,7 +64,7 @@ public class WebSocketFacade extends Endpoint {
                     case NOTIFICATION:
                         NotificationMessage notification = gson.fromJson(message, NotificationMessage.class);
 
-                        String text = notification.getNotification();
+                        String text = notification.getMessage();
                         System.out.println(text);
 
                         if (text.contains("resigned")) {
