@@ -45,6 +45,53 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             case RESIGN -> resign(cmd, context);
         }
     }
+    private AuthData getAuth(String token, WsMessageContext context)
+            throws DataAccessException {
+        if (token == null) {
+            manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
+            return null;
+        }
+
+        AuthData auth = authDAO.getAuth(token);
+        if (auth == null) {
+            manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
+            return null;
+        }
+
+        return auth;
+    }
+
+    private GameData getGame(Integer gameID, WsMessageContext context)
+            throws DataAccessException {
+        if (gameID == null) {
+            manager.sendTo(context, new ErrorMessage("Error: bad request"));
+            return null;
+        }
+
+        GameData game = gameDAO.getGame(gameID);
+        if (game == null) {
+            manager.sendTo(context, new ErrorMessage("Error: bad request"));
+            return null;
+        }
+
+        return game;
+    }
+
+    private boolean validatePlayer(GameData game, String username,
+                                   WsMessageContext context) {
+        if (!username.equals(game.whiteUsername())
+                && !username.equals(game.blackUsername())) {
+            manager.sendTo(context, new ErrorMessage("Error: bad request"));
+            return false;
+        }
+
+        if (game.gameOver()) {
+            manager.sendTo(context, new ErrorMessage("Error: game is already over"));
+            return false;
+        }
+
+        return true;
+    }
 
     private void makeMove(MakeMoveCommand cmd, WsMessageContext context) {
         try {
@@ -54,25 +101,18 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 return;
             }
 
-            AuthData auth = authDAO.getAuth(token);
+            AuthData auth = getAuth(cmd.getAuthToken(), context);
             if (auth == null) {
-                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
                 return;
             }
 
             Integer gameID = cmd.getGameID();
-            if (gameID == null) {
-                manager.sendTo(context, new ErrorMessage("Error: bad request"));
-                return;
-            }
-            GameData game = gameDAO.getGame(gameID);
+            GameData game = getGame(gameID, context);
             if (game == null) {
-                manager.sendTo(context, new ErrorMessage("Error: bad request"));
                 return;
             }
             String username = auth.username();
-            if (!(username.equals(game.blackUsername()) || username.equals(game.whiteUsername()))) {
-                manager.sendTo(context, new ErrorMessage("Error: bad request"));
+            if (!validatePlayer(game, username, context)) {
                 return;
             }
             if (game.gameOver()) {
@@ -146,25 +186,18 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 return;
             }
 
-            AuthData auth = authDAO.getAuth(token);
+            AuthData auth = getAuth(cmd.getAuthToken(), context);
             if (auth == null) {
-                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
                 return;
             }
 
             Integer gameID = cmd.getGameID();
-            if (gameID == null) {
-                manager.sendTo(context, new ErrorMessage("Error: bad request"));
-                return;
-            }
-            GameData game = gameDAO.getGame(gameID);
+            GameData game = getGame(gameID, context);
             if (game == null) {
-                manager.sendTo(context, new ErrorMessage("Error: bad request"));
                 return;
             }
             String username = auth.username();
-            if (!(username.equals(game.blackUsername()) || username.equals(game.whiteUsername()))) {
-                manager.sendTo(context, new ErrorMessage("Error: bad request"));
+            if (!validatePlayer(game, username, context)) {
                 return;
             }
             if (game.gameOver()) {
@@ -277,16 +310,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }
 
             String username = auth.username();
-//            String playerColor;
-//
-//            if (username.equals(game.whiteUsername())) {
-//                playerColor = "WHITE";
-//            } else if (username.equals(game.blackUsername())) {
-//                playerColor = "BLACK";
-//            } else {
-//                playerColor = "something_different_need_to_replace";
-//            }
-
             manager.join(gameID, context);
             manager.sendTo(context, new LoadGameMessage(game.game()));
             manager.broadcast(
