@@ -222,6 +222,27 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }
 
             String username = auth.username();
+            if (username.equals(game.whiteUsername())) {
+                GameData updatedGame = new GameData(
+                        game.gameID(),
+                        null,
+                        game.blackUsername(),
+                        game.gameName(),
+                        game.game(),
+                        game.gameOver()
+                );
+                gameDAO.updateGame(updatedGame);
+            } else if (username.equals(game.blackUsername())) {
+                GameData updatedGame = new GameData(
+                        game.gameID(),
+                        game.whiteUsername(),
+                        null,
+                        game.gameName(),
+                        game.game(),
+                        game.gameOver()
+                        );
+                gameDAO.updateGame(updatedGame);
+            }
             manager.broadcast(
                     gameID,
                     new NotificationMessage(username + " left the game"),
