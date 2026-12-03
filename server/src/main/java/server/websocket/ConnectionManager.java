@@ -28,7 +28,7 @@ public class ConnectionManager {
     }
     public void broadcast(Integer game, Object message, WsContext exclude) {
         for (WsContext player : games.getOrDefault(game, Set.of())) {
-            if (exclude == null || !player.equals(exclude)) {
+            if (exclude == null || player.session != exclude.session) {
                 sendTo(player, message);
             }
         }

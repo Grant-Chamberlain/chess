@@ -1,5 +1,6 @@
 package server.websocket;
 
+import chess.ChessGame;
 import chess.ChessMove;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
@@ -78,6 +79,21 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 manager.sendTo(context, new ErrorMessage("Error: game is already over"));
                 return;
             }
+            System.out.println("Username: " + username);
+            System.out.println("White player: " + game.whiteUsername());
+            System.out.println("Black player: " + game.blackUsername());
+            System.out.println("Current turn: " + game.game().getTeamTurn());
+            if (game.game().getTeamTurn() == ChessGame.TeamColor.WHITE
+                    && !username.equals(game.whiteUsername())) {
+                manager.sendTo(context, new ErrorMessage("Error: not your turn"));
+                return;
+            }
+
+            if (game.game().getTeamTurn() == ChessGame.TeamColor.BLACK
+                    && !username.equals(game.blackUsername())) {
+                manager.sendTo(context, new ErrorMessage("Error: not your turn"));
+                return;
+            }
 
             ChessMove move = cmd.getMove();
             try {
@@ -102,11 +118,19 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                 new LoadGameMessage(game.game()),
                 null
             );
+            boolean checkmate = game.game().isInCheckmate(game.game().getTeamTurn());
             manager.broadcast(
                     gameID,
                     new NotificationMessage(username + " made a move"),
                     context
             );
+            if (checkmate) {
+                manager.broadcast(
+                        gameID,
+                        new NotificationMessage("Game over: checkmate"),
+                        null
+                );
+            }
 
 
         } catch (DataAccessException e) {
