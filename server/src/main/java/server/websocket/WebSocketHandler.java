@@ -96,10 +96,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void makeMove(MakeMoveCommand cmd, WsMessageContext context) {
         try {
             String token = cmd.getAuthToken();
-            if (token == null) {
-                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
-                return;
-            }
 
             AuthData auth = getAuth(cmd.getAuthToken(), context);
             if (auth == null) {
@@ -113,10 +109,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }
             String username = auth.username();
             if (!validatePlayer(game, username, context)) {
-                return;
-            }
-            if (game.gameOver()) {
-                manager.sendTo(context, new ErrorMessage("Error: game is already over"));
                 return;
             }
             System.out.println("Username: " + username);
@@ -181,10 +173,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     private void resign(UserGameCommand cmd, WsMessageContext context) {
         try {
             String token = cmd.getAuthToken();
-            if (token == null) {
-                manager.sendTo(context, new ErrorMessage("Error: unauthorized"));
-                return;
-            }
 
             AuthData auth = getAuth(cmd.getAuthToken(), context);
             if (auth == null) {
@@ -198,10 +186,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             }
             String username = auth.username();
             if (!validatePlayer(game, username, context)) {
-                return;
-            }
-            if (game.gameOver()) {
-                manager.sendTo(context, new ErrorMessage("Error: game is already over"));
                 return;
             }
             GameData updatedGame = new GameData(
