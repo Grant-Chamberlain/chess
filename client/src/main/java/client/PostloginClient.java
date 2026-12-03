@@ -42,8 +42,22 @@ public class PostloginClient {
             case "observe", "observe game" -> observeGame();
             case "move" -> movePiece();
             case "leave" -> leaveGame();
+            case "resign" -> resignGame();
             default -> help();
         };
+    }
+
+    private String resignGame() {
+        if (webSocket == null || currentGameID == null) {
+            return "You are not currently playing a game";
+        }
+
+        try {
+            webSocket.resign(authToken, currentGameID);
+            return "Resignation submitted";
+        } catch (IOException e) {
+            return "Could not resign: " + e.getMessage();
+        }
     }
 
     private String leaveGame() {

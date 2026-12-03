@@ -122,4 +122,13 @@ public class WebSocketFacade extends Endpoint {
             session.close();
         }
     }
+
+    public void resign(String authToken, Integer gameID) throws IOException {
+        UserGameCommand cmd = new UserGameCommand(
+            UserGameCommand.CommandType.RESIGN,
+            authToken,
+            gameID
+        );
+        send(cmd);
+    }
 }
